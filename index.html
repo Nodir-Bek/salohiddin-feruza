@@ -381,7 +381,7 @@
                 </form>
 
                 <!-- Mehmonlar tilaklari ro'yxati -->
-                <div class="mt-10 pt-8 border-t border-gold/25">
+                <div id="wishes-block" class="mt-10 pt-8 border-t border-gold/25">
                     <h3 class="font-serif text-2xl font-semibold text-espresso text-center mb-5">
                         Samimiy Tilaklar
                     </h3>
@@ -499,18 +499,7 @@
         document.getElementById('share-bottom-btn').addEventListener('click', copyInvitationLink);
 
         // 5. RSVP VA TILAKLAR RO'YXATI
-        const defaultWishes = [
-            {
-                name: 'Sardorbek va oilasi',
-                status: 'Albatta boraman',
-                wish: 'Salohiddin va Feruza, baxtli va saodatli hayot kechiringlar! Uylaringiz doimo quvonch va barakaga to‘lsin.'
-            },
-            {
-                name: 'Dilnoza opa',
-                status: 'Albatta boraman',
-                wish: 'Ikki yoshga cheksiz baxt, mustahkam sog‘liq va qo‘sha qarishlik tilayman! To‘ylar muborak bo‘lsin!'
-            }
-        ];
+        const defaultWishes = [];
 
         function loadWishes() {
             try {
@@ -543,6 +532,8 @@
         }
 
         function renderWishes() {
+            // Hide the list until the guest adds a wish, so the heading never sits over an empty block
+            document.getElementById('wishes-block').hidden = wishesData.length === 0;
             wishesListEl.innerHTML = wishesData.map(item => `
                 <div class="rounded-2xl bg-ivory/90 border border-gold/25 p-4 transition-all">
                     <div class="flex items-center justify-between gap-2 mb-1.5">
