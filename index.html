@@ -337,12 +337,15 @@
                     </p>
                 </div>
 
-                <form id="rsvp-form" class="space-y-4 max-w-lg mx-auto">
+                <form id="rsvp-form" name="tilaklar" method="POST" data-netlify="true" netlify-honeypot="bot-field" class="space-y-4 max-w-lg mx-auto">
+                    <p class="hidden">
+                        <label>Bu maydonni to‘ldirmang: <input name="bot-field" tabindex="-1" autocomplete="off"></label>
+                    </p>
                     <div>
                         <label for="guest-name" class="block text-xs uppercase tracking-wider text-taupe font-medium mb-1.5">
                             Ism va familiyangiz
                         </label>
-                        <input type="text" id="guest-name" required placeholder="Masalan: Jasurbek Karimov"
+                        <input type="text" id="guest-name" name="ism" required placeholder="Masalan: Jasurbek Karimov"
                             class="w-full px-4 py-3 rounded-2xl bg-ivory/80 border border-gold/35 text-espresso placeholder:text-taupe/50 focus:outline-none focus:border-gold focus:ring-2 focus:ring-gold/20 transition-all">
                     </div>
 
@@ -370,7 +373,7 @@
                         <label for="guest-wish" class="block text-xs uppercase tracking-wider text-taupe font-medium mb-1.5">
                             Kelajak oilaga tilagingiz
                         </label>
-                        <textarea id="guest-wish" rows="3" required placeholder="Baxtli va qo‘sha qarishsin! Uylari quvonchga to‘lsin..."
+                        <textarea id="guest-wish" name="tilak" rows="3" required placeholder="Baxtli va qo‘sha qarishsin! Uylari quvonchga to‘lsin..."
                             class="w-full px-4 py-3 rounded-2xl bg-ivory/80 border border-gold/35 text-espresso placeholder:text-taupe/50 focus:outline-none focus:border-gold focus:ring-2 focus:ring-gold/20 transition-all resize-none"></textarea>
                     </div>
 
@@ -548,8 +551,10 @@
         }
         renderWishes();
 
-        document.getElementById('rsvp-form').addEventListener('submit', (e) => {
+        document.getElementById('rsvp-form').addEventListener('submit', async (e) => {
             e.preventDefault();
+            const form = e.target;
+            const submitBtn = form.querySelector('button[type="submit"]');
             const nameInput = document.getElementById('guest-name');
             const wishInput = document.getElementById('guest-wish');
             const statusInput = document.querySelector('input[name="attendance"]:checked');
@@ -562,13 +567,31 @@
 
             if (!newEntry.name || !newEntry.wish) return;
 
+            // Send to Netlify Forms (URL-encoded body); the wish is shown locally only after it was accepted
+            const formData = new FormData(form);
+            formData.set('form-name', form.getAttribute('name'));
+            submitBtn.disabled = true;
+            try {
+                const res = await fetch('/', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: new URLSearchParams(formData).toString()
+                });
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+            } catch (err) {
+                showToast('Yuborilmadi. Internetni tekshirib, qayta urinib ko‘ring.');
+                return;
+            } finally {
+                submitBtn.disabled = false;
+            }
+
             wishesData.unshift(newEntry);
             saveWishes(wishesData);
             renderWishes();
 
             nameInput.value = '';
             wishInput.value = '';
-            showToast('Rahmat! Javobingiz va tilagingiz qo‘shildi.');
+            showToast('Rahmat! Javobingiz va tilagingiz yuborildi.');
         });
 
         // 6. ROMANTIK FORTEPIANO OHANGI (WEB AUDIO API)
